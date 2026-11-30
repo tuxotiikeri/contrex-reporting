@@ -1,6 +1,8 @@
 // Reference sets are deliberately kept outside the report components so new
 // populations can be added without changing the rendering code.
 import {liuReferenceValues} from "./liuReferenceValues.js";
+import {freireReferenceValues} from "./freireReferenceValues.js";
+import {femaleFootballProtocolSources, femaleFootballAdditionalMetrics, femaleFootballMaximumWork} from "./femaleFootballReferences.js";
 
 // Alhammoud et al. (2019), Table 3 (Nm/kg): quadriceps -60°/s,
 // hamstrings -90°/s. At the user's explicit request, these same source values
@@ -62,8 +64,12 @@ export const referenceValues = {
   "Pojat jalkapallo, elite": {
     label: "Pojat jalkapallo, elite (adolescent)",
     source: "van Melick et al. (2022), scoping review. Elite adolescents, n=58.",
+    protocolSources: {kons60: {
+      source: "Forbes et al. (2009), U18, n=29; dominoivan jalan viite.", doi: "10.1055/s-0029-1202337",
+      details: "Biodex System 3, lonkka 90°, yksilöllinen liikerata; viisi yritystä, toistojen 2–4 huippujen keskiarvo.",
+    }},
     metrics: {
-      kons60: { torqueExt: { mean: 182, sd: 28 }, lsiExt: { mean: 102, sd: 15 }, torqueFlex: { mean: 97, sd: 18 }, lsiFlex: { mean: 108, sd: 18 }, hq: { mean: 84 } },
+      kons60: {torqueExt: {mean: 181.8, sd: 24.4}, lsiExt: {mean: 102, sd: 15}, torqueFlex: {mean: 99.7, sd: 16.2}, lsiFlex: {mean: 108, sd: 18}},
       kons180: { torqueExt: { mean: 145, sd: 13 }, lsiExt: { mean: 99 }, torqueFlex: { mean: 87, sd: 15 }, lsiFlex: { mean: 98 }, hq: { mean: 61, sd: 9 } },
       kons300: { torqueExt: { mean: 122, sd: 14 }, lsiExt: { mean: 99 }, torqueFlex: { mean: 72, sd: 9 }, lsiFlex: { mean: 99 }, hq: { mean: 61, sd: 7 } },
       eks30: { mixedRatio: { minimum: 100, maximum: 130 } },
@@ -77,7 +83,10 @@ export const referenceValues = {
         source: "Risberg et al. (2018), kons60, n=196; dominoivan jalan viite.",
         doi: "10.1519/JSC.0000000000002579",
       },
+      ...femaleFootballProtocolSources,
     },
+    metricSources: {eks30: {mixedRatio: {id: "lab-mixed-ratio", source: "Laboratorion vertailualue: mixed-ratio 100–130 %."}}},
+    maximumWorkReferences: femaleFootballMaximumWork,
     metrics: {
       // Risberg 2018, Table 2, football, dominant leg (n=196 complete pairs).
       // A common dominant-leg benchmark is used for both measured legs:
@@ -90,7 +99,7 @@ export const referenceValues = {
         hq: { mean: 59.6, sd: 7.5 },
       },
       kons300: { torqueExt: { mean: 83, sd: 12 }, torqueFlex: { mean: 60, sd: 9 }, hq: { mean: 72, sd: 11 } },
-      eks30: { mixedRatio: { minimum: 100, maximum: 130 } },
+      ...femaleFootballAdditionalMetrics,
     },
   },
   "Miehet jalkapallo, non-elite": {
@@ -124,8 +133,9 @@ export const referenceValues = {
   "Miehet käsipallo, elite": {
     label: "Miehet käsipallo, elite",
     source: "van Melick et al. (2022), scoping review.",
+    protocolSources: {kons60: {source: "Andrade et al. (2012), n=17; dominoivan jalan viite.", doi: "10.1080/02640414.2011.644249"}},
     metrics: {
-      kons60: { torqueExt: { mean: 122, sd: 14 }, lsiExt: { mean: 99 }, torqueFlex: { mean: 72, sd: 9 }, lsiFlex: { mean: 99 }, hq: { mean: 61, sd: 7 } },
+      kons60: {torqueExt: {mean: 266, sd: 51}, torqueFlex: {mean: 163, sd: 18}, hq: {mean: 63, sd: 12}},
       kons300: { torqueExt: { mean: 181, sd: 36 }, torqueFlex: { mean: 113, sd: 22 }, hq: { mean: 63, sd: 9 } },
     },
   },
@@ -174,6 +184,7 @@ export const referenceValues = {
       kons180: { bwExt: { mean: 2.37, sd: 0.34 }, bwFlex: { mean: 1.29, sd: 0.16 }, hq: { mean: 55, sd: 6 } },
     },
   },
+  ...freireReferenceValues,
   ...liuReferenceValues,
 };
 
@@ -190,3 +201,42 @@ for (const reference of Object.values(referenceValues)) {
 }
 
 export const referenceValueOptions = Object.keys(referenceValues);
+
+// Outcome-level audit: do not assume that every measure in a multi-study
+// population has the same source. See referenceAudit.md for retained limits.
+const eliteMen = referenceValues["Miehet jalkapallo, elite"];
+const reviewMen = {source: eliteMen.source, doi: eliteMen.doi, note: "Koontilukujen hajontaa ei käytetä tutkittavien SD:nä."};
+eliteMen.protocolSources = {kons60: {source: "Andrade et al. (2012), n=52; dominoivan jalan viite.", doi: "10.1080/02640414.2011.644249"}};
+eliteMen.metricSources = {kons60: {bwExt: reviewMen, bwFlex: reviewMen}};
+eliteMen.metrics.kons60 = {
+  torqueExt: {mean: 246, sd: 44}, torqueFlex: {mean: 160, sd: 30}, hq: {mean: 66, sd: 12},
+  bwExt: {mean: 3.17, sd: 0.10, dispersionType: "study-level"},
+  bwFlex: {mean: 1.78, sd: 0.10, dispersionType: "study-level"},
+};
+
+const nonEliteMen = referenceValues["Miehet jalkapallo, non-elite"];
+const reviewNonElite = {source: nonEliteMen.source, doi: nonEliteMen.doi, note: "Koontilukujen hajontaa ei käytetä tutkittavien SD:nä."};
+nonEliteMen.protocolSources = {kons60: {source: "Cheung et al. (2012), jalkapallo, n=23; dominoivan jalan viite.", doi: "10.2478/v10078-012-0045-1"}};
+nonEliteMen.metricSources = {kons60: {torqueExt: reviewNonElite, torqueFlex: reviewNonElite}};
+nonEliteMen.metrics.kons60 = {
+  torqueExt: {mean: 225, sd: 0, dispersionType: "study-level"}, torqueFlex: {mean: 130, sd: 5, dispersionType: "study-level"},
+  bwExt: {mean: 3.03, sd: 0.42}, bwFlex: {mean: 1.89, sd: 0.25}, hq: {mean: 63, sd: 7},
+};
+
+const basketballMen = referenceValues["Miehet koripallo, elite"];
+basketballMen.protocolSources = {kons60: {source: "Theoharopoulos et al. (2000), n=12; dominoivan jalan viite.", doi: "10.1519/00124278-200011000-00014"}};
+// Table 2 reports the BW columns on a x100 scale (326.66, 213.416).
+// Convert both centre and SD to Nm/kg; keep full precision for comparisons.
+basketballMen.metrics.kons60 = {
+  torqueExt: {mean: 287.16, sd: 62.94, displayDecimals: 2}, torqueFlex: {mean: 187.66, sd: 44.64, displayDecimals: 2},
+  bwExt: {mean: 3.2666, sd: 0.4493, displayDecimals: 2}, bwFlex: {mean: 2.13416, sd: 0.3124, displayDecimals: 2},
+  hq: {mean: 65.5, sd: 6.3},
+};
+// Review prints 0.8; previous transcription used 0.08. The original 2005
+// numerical table could not be retrieved: suppress this disputed spread.
+referenceValues["Naiset koripallo, elite"].metrics.kons60.bwFlex.descriptiveOnly = true;
+referenceValues["Naiset koripallo, elite"].protocolSources = {kons60: {
+  source: referenceValues["Naiset koripallo, elite"].source,
+  doi: referenceValues["Naiset koripallo, elite"].doi,
+  note: "Koukistuksen Nm/kg-hajonta ei ole varmennettu alkuperäistaulukosta.",
+}};

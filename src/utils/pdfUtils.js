@@ -9,7 +9,8 @@ import tickIcon from "../assets/icons/tick.png";
 import crossIcon from "../assets/icons/delete.png";
 import { numberUtils } from "./utils";
 import {referenceValues} from "../data/referenceValues.js";
-import {reportChartSize, reportFilename, reportReferenceSource} from "./reportExport.js";
+import {reportChartSize, reportFilename} from "./reportExport.js";
+import {referenceCitations, referenceCitationText} from "./referenceSources.js";
 import {reportMetricIndices} from "./reportMetricDefinitions.js";
 import {reportBarComparisons} from "./reportBarComparisons.js";
 import {drawPdfComparisonBars} from "./pdfComparisonBars.js";
@@ -176,7 +177,7 @@ function drawReferenceArrow(pdf, cell, status) {
 function drawRowStatus(pdf, cell, row) {
   if (row.noStatus) return;
   const hasSymmetry = numberUtils.isNumber(row.symmetry);
-  const hasStatusBasis = row.hasReference || hasSymmetry;
+  const hasStatusBasis = (row.hasReference && row.canGradeReference !== false) || hasSymmetry;
   const drawIcon = (status, centerX) => {
     // Keep every status mark inside the same visual box. The raster icons
     // used for pass/fail have a little transparent padding; the warning tick
@@ -201,7 +202,7 @@ function drawRowStatus(pdf, cell, row) {
   };
 
   if (row.isHq) {
-    if (!row.hasReference) return;
+    if (!row.hasReference || row.canGradeReference === false) return;
     if (row.cells[1] !== "–") drawIcon(statusFor(row.referenceStatus), cell.x + cell.width / 2 - 3.2);
     if (row.cells[3] !== "–") drawIcon(statusFor(row.involvedStatus), cell.x + cell.width / 2 + 3.2);
     return;
@@ -235,7 +236,7 @@ function renderReportTable(pdf, rows, startY, x = 10, framed = false, involvedSi
   autoTable(pdf, {
     startY,
     margin: {left: x},
-    head: [["Mittari", legs.reference, "", legs.involved, "Symmetria %", rows.some(row => row.hasReference) ? "Viitearvo*\n(keskiarvo ± SD)" : "Viitearvo\n(keskiarvo ± SD)", "Status"]],
+    head: [["Mittari", legs.reference, "", legs.involved, "Symmetria %", rows.some(row => row.hasQuartiles) ? "Viitearvo\n(ks. lähde)" : "Viitearvo\n(keskiarvo ± SD)", "Status"]],
     body: rows.map((row) => row.cells ?? row),
     theme: "plain",
     tableWidth: 162,
@@ -434,6 +435,7 @@ export async function generatePDF() {
     : comparison.involvedSide === "right" ? "oikea" : null;
 
   const reportTests = TESTS.filter(({key}) => Boolean(groups[key]));
+  const citations = referenceCitations(referenceSet, reportTests.map(test => test.key));
   const referencePageKeys = [reportTests.map(test => test.key)];
   if (reportTests.length) {
   addPatientInfo(pdf, patientInfo, files);
@@ -448,7 +450,7 @@ export async function generatePDF() {
     const tableStartY = y + 2;
     const endY = renderReportTable(
       pdf,
-      reportRows(key, test, referenceSet, operated, groups),
+      reportRows(key, test, referenceSet, operated, groups, {citations}),
       tableStartY,
       10,
       false,
@@ -457,7 +459,7 @@ export async function generatePDF() {
     pdf.setDrawColor(...reportColors.border);
     pdf.setLineWidth(0.35);
     pdf.roundedRect(10, tableStartY, 162, endY - tableStartY + 1.5, 2, 2, "S");
-    y = endY + 10;
+    y = endY + (reportTests.length >= 4 ? 8 : 10);
   });
   }
 
@@ -548,7 +550,7 @@ export async function generatePDF() {
     const tableY = 195;
     renderReportTable(
       pdf,
-      reportRows(testDef.key, group, referenceSet, operated, groups, {includeDetails: true}),
+      reportRows(testDef.key, group, referenceSet, operated, groups, {includeDetails: true, citations}),
       tableY,
       10,
       true,
@@ -566,14 +568,14 @@ export async function generatePDF() {
   });
   if (referenceSet) {
     for (let page = 1; page <= dynamicPageCount; page++) {
-      const source = reportReferenceSource(referenceSet, text => reportText(pdf, text), referencePageKeys[page - 1] ?? reportTests.map(test => test.key));
-      if (!source) continue;
+      const keys = referencePageKeys[page - 1] ?? reportTests.map(test => test.key);
+      const sources = citations.filter(citation => citation.protocols.some(key => keys.includes(key)));
+      if (!sources.length) continue;
       pdf.setPage(page);
       pdf.setFont("Helvetica", "normal");
       pdf.setFontSize(6.5);
       pdf.setTextColor(95, 105, 110);
-      const citation = `* ${reportText(pdf, "Viitearvot")}: ${reportText(pdf, source)}`;
-      const lines = pdf.splitTextToSize(citation, 190);
+      const lines = sources.flatMap(citation => pdf.splitTextToSize(referenceCitationText(citation, text => reportText(pdf, text)), 190));
       pdf.text(lines, 10, 291 - (lines.length - 1) * 3);
     }
   }

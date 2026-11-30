@@ -3,8 +3,11 @@ import {measurementProtocolKey} from "./measurementMetadata.js";
 
 export function referenceInterval(reference) {
   if (!reference) return null;
+  if (Number.isFinite(reference.median) && Number.isFinite(reference.q1) && Number.isFinite(reference.q3)) {
+    return {mean: reference.median, lower: reference.q1, upper: reference.q3, hasSpread: reference.q3 > reference.q1};
+  }
   if (Number.isFinite(reference.mean)) {
-    const sd = Number.isFinite(reference.sd) ? Math.abs(reference.sd) : 0;
+    const sd = reference.dispersionType !== "study-level" && !reference.descriptiveOnly && Number.isFinite(reference.sd) ? Math.abs(reference.sd) : 0;
     return {mean: reference.mean, lower: Math.max(0, reference.mean - sd), upper: reference.mean + sd, hasSpread: sd > 0};
   }
   if (Number.isFinite(reference.minimum)) {
@@ -41,8 +44,19 @@ export function peakComparisons(files, referenceSet, muscle) {
   }));
 }
 
+// Shared references cover the plot; side-specific references cover each bar's slot.
+export function referenceSpans(chart) {
+  if (chart.interval) return [{interval: chart.interval, start: 0, end: 1}];
+  const {bySide} = chart.reference ?? {};
+  if (!bySide) return [];
+  return chart.series.flatMap(({side}, index) => {
+    const interval = referenceInterval(bySide[side]);
+    return interval ? [{interval, start: index / chart.series.length, end: (index + 1) / chart.series.length}] : [];
+  });
+}
+
 export function comparisonScale(chart) {
-  const highest = Math.max(0, chart.interval?.upper ?? 0, ...chart.series.map(item => item.value ?? 0));
+  const highest = Math.max(0, ...referenceSpans(chart).map(({interval}) => interval.upper), ...chart.series.map(item => item.value ?? 0));
   const target = (highest || 1) * 1.2;
   const magnitude = 10 ** Math.floor(Math.log10(target / 3));
   const step = [1, 2, 5, 10].map(value => value * magnitude).find(value => target / value <= 4);

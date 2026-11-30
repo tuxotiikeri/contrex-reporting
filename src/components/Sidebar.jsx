@@ -27,6 +27,7 @@ import {IconButton} from "./ui/IconButton.jsx";
 import {Checkbox} from "./ui/Checkbox.jsx";
 import {referenceValueOptions, referenceValues} from "../data/referenceValues.js";
 import {normalizeSubjectSex, isometricProtocol, measurementProtocolKey} from "../utils/measurementMetadata.js";
+import {referenceCitations} from "../utils/referenceSources.js";
 
 export function Sidebar() {
   const {activeFiles} = useGlobalContext();
@@ -201,10 +202,14 @@ export function Sidebar() {
               </select>
             </label>
             <Show when={patientProfile().referenceValues !== "Ei käytössä"}>
-              <p class="rounded bg-slate-50 p-2 text-xs text-slate-600">
-                {t(referenceValues[patientProfile().referenceValues]?.protocolSources?.[measurementProtocolKey(activeProgram())]?.source
-                  ?? referenceValues[patientProfile().referenceValues]?.source)}
-              </p>
+              <div class="rounded bg-slate-50 p-2 text-xs text-slate-600 space-y-2">
+                <For each={referenceCitations(referenceValues[patientProfile().referenceValues], [measurementProtocolKey(activeProgram())])}>{citation => <div>
+                  <p>{citation.marker} {t(citation.source.source)}</p>
+                  <Show when={citation.source.details}><p class="mt-1">{t(citation.source.details)}</p></Show>
+                  <Show when={citation.source.note}><p class="mt-1">{t(citation.source.note)}</p></Show>
+                  <Show when={citation.source.doi}><a class="underline" href={`https://doi.org/${citation.source.doi}`} target="_blank" rel="noreferrer">DOI: {citation.source.doi}</a></Show>
+                </div>}</For>
+              </div>
             </Show>
           </div>
         </Show>

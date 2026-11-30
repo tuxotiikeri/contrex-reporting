@@ -20,10 +20,11 @@ export function reportBarComparisons(testKey, group, referenceSet, involvedSide,
 
   // Use the table's own ratio row, preserving its existing mean-peak H/Q,
   // endurance work H/Q and eccentric mixed-ratio definitions and missing data.
+  const usePeakHq = testKey === "kons180" && refs?.hqPeak && referenceSet?.protocolSources?.[testKey]?.hqMetric === "peak";
   const ratio = reportRows(testKey, group, referenceSet, involvedSide, allGroups)
-    .find(row => row.isHq || row.cells?.[0] === "Mixed-ratio (%)");
-  const reference = refs?.[ratio?.cells[0] === "Mixed-ratio (%)" ? "mixedRatio" : "hq"];
-  return [...metricCharts, {title: ratio?.cells[0] === "Mixed-ratio (%)" ? "Mixed ratio" : "HQ-suhde", unit: "%", decimals: 1,
+    .find(row => row.cells?.[0] === (usePeakHq ? "Huippuväännön HQ-suhde (%)" : "HQ-ratio (%)") || row.cells?.[0] === "Mixed-ratio (%)");
+  const reference = refs?.[ratio?.cells[0] === "Mixed-ratio (%)" ? "mixedRatio" : usePeakHq ? "hqPeak" : "hq"];
+  return [...metricCharts, {title: ratio?.cells[0] === "Mixed-ratio (%)" ? "Mixed ratio" : usePeakHq ? "Huippuväännön HQ-suhde" : "HQ-suhde", unit: "%", decimals: 1,
     reference, interval: referenceInterval(reference), series: sides.map((side, index) => {
       const cell = ratio?.cells[index === 0 ? 1 : 3];
       const value = cell != null && cell !== "–" ? Number(cell) : NaN;

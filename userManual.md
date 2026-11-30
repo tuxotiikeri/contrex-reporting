@@ -96,7 +96,15 @@ Naisten elite-jalkapallon kons60-viitteet tulevat Risberg et al. (2018) -tutkimu
 
 Naisten elite-käsipallon kons60-viitteet tulevat saman tutkimuksen taulukosta 2 (n=143): etureisi **166,3 ± 24,4 Nm** ja **2,42 ± 0,32 Nm/kg**, takareisi **95,4 ± 14,1 Nm** ja **1,39 ± 0,17 Nm/kg**, HQ-suhde **57,8 ± 7,2 %**.
 
-Näissä kahdessa ryhmässä molempia jalkoja verrataan samaan tutkimuksen dominoivan jalan viitteeseen. Sovellus ei päättele dominanssia oireisen jalan tai vasen/oikea-valinnan perusteella. Hajonnat ovat alkuperäistutkimuksen julkaistuja tutkittavien välisiä SD-arvoja; niitä ei ole johdettu keskipainosta. DOI: **10.1519/JSC.0000000000002579**. Muiden nopeuksien viitteet säilyvät van Melickin katsauksesta, ja raportin lähdemerkinnät valitaan sivulla esitettävän mittausohjelman mukaan.
+Näissä kahdessa ryhmässä molempia jalkoja verrataan samaan tutkimuksen dominoivan jalan viitteeseen. Sovellus ei päättele dominanssia oireisen jalan tai vasen/oikea-valinnan perusteella. Hajonnat ovat alkuperäistutkimuksen julkaistuja tutkittavien välisiä SD-arvoja; niitä ei ole johdettu keskipainosta. DOI: **10.1519/JSC.0000000000002579**.
+
+Naisten elite-jalkapallon **kons180- ja kons240-viitteet** tulevat Brígido-Fernández et al. (2022) -aineistosta (n=68). Absoluuttiset väännöt ovat keskiarvoja ± SD; **Nm/kg-arvot ovat mediaaneja [alakvartiili–yläkvartiili]**. Harmaa Nm/kg-alue näyttää aineiston keskimmäisen 50 prosentin, ei hyväksymisrajaa. Siitä ei lasketa SD:tä eikä viitteen statusmerkkiä. Kons180:n huippuvääntöjen HQ:lle on oma vertailu; työn HQ:ta ei verrata huippuväännön HQ-viitteeseen. Protokolla on 10 toistoa nopeudella 180°/s ja 25 toistoa nopeudella 240°/s, IsoMed 2000, lonkka 85°, polvi 0–90°.
+
+Naisten elite-jalkapallon **eks30-viitteet** tulevat Zhang et al. (2021) -aineistosta (n=14): etureisi **160,65 ± 34,61 Nm**, takareisi **97,81 ± 11,42 Nm**. Laite on CON-TREX; lonkka 80°, polvi 20–100°, painovoimakorjaus ja paras kolmesta yrityksestä. Nm/kg-viitettä ei lasketa ryhmän keskipainosta. Mixed-ration 100–130 % on laboratorion vertailualue ja saa oman lähdemerkkinsä.
+
+Lähde päivittyy valitun mittausohjelman mukaan. PDF:ssä `*`, `**`, `***` jne. viitearvon perässä viittaavat sivun alareunan lähteisiin. Sama julkaisu säilyttää saman merkin koko raportissa. Yhden ryhmän eri mittareilla voi olla eri alkuperäislähde. Vertailut ovat tutkimusaineiston vertailuarvoja, ja lähdekohtaiset laite-, liikerata- ja toistomäärätiedot näkyvät valikon alla.
+
+Kons60-viitteiden alkuperäislähteiden tarkastus ja ryhmäkohtaiset muutokset on kuvattu tiedostossa [referenceAudit.md](referenceAudit.md). Varmennettua tutkittavien SD:tä vailla oleva koontiviite näkyy muodossa `keskiarvo (SD –)`: sen hajonnasta ei piirretä viitealuetta eikä tehdä viiteperusteista statusluokittelua. Jalkojen LSI arvioidaan edelleen erikseen. Naisten koripallon koukistuksen Nm/kg-hajonnan alkuperäinen numeerinen taulukko jäi varmentamatta, eikä epäselvää 0,08/0,8-arvoa käytetä luokitteluun.
 
 Viitearvot ovat ryhmä-, nopeus- ja muuttujakohtaisia. Esimerkiksi 300°/s-aineiston arvoja ei siirretä automaattisesti 240°/s-mittaukseen. Kaikille muuttujille tai ohjelmille ei ole arvoja; puuttuva viite näytetään viivana **–**. **Ei käytössä / None** poistaa viiteaineistoon perustuvan vertailun, mutta puoliero voidaan edelleen laskea.
 

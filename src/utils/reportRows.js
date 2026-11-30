@@ -1,6 +1,7 @@
 import {symmetryPercent, padRoundDecimalsToLength} from "./numberUtils.js";
 import * as numberUtils from "./numberUtils.js";
-import {referenceNumberText} from "./referenceFormatting.js";
+import {referenceText, referenceCanGrade} from "./referenceFormatting.js";
+import {referenceMarker} from "./referenceSources.js";
 import {mixedRatio, reportMetricIndices, movementChannelMetricIndices, isEccentricProtocol, hqRatioFromChannels} from "./reportMetricDefinitions.js";
 const reportColors = {ink: [42, 57, 64]};
 
@@ -14,6 +15,7 @@ const metricReference = (referenceSet, testKey, key) =>
 
 function referenceStatus(value, reference) {
   if (!numberUtils.isNumber(value) || !reference) return "none";
+  if (!referenceCanGrade(reference)) return "none";
   const numericValue = Math.abs(value);
   if (reference.minimum != null && reference.maximum != null) {
     return numericValue >= Number(reference.minimum) && numericValue <= Number(reference.maximum) ? "none" : "fail";
@@ -28,12 +30,6 @@ function referenceStatus(value, reference) {
   return numericValue <= mean - sd ? "fail" : "warning";
 }
 
-const referenceText = (reference) => {
-  if (!reference) return "–";
-  if (reference.minimum != null && reference.maximum != null) return `${reference.minimum}-${reference.maximum}`;
-  if (reference.minimum != null) return `≥ ${reference.minimum}`;
-  return `${referenceNumberText(reference.mean, reference)} ± ${referenceNumberText(reference.sd, reference)}`;
-};
 
 const hqValue = (analysis, testKey, metric) => {
   const channels = movementChannelMetricIndices(metric);
@@ -74,6 +70,7 @@ function orderedValues(rightValue, leftValue, rightStatus, leftStatus, order) {
 }
 
 export function reportRows(testKey, group, referenceSet, operated, allGroups = {}, options = {}) {
+  const annotatedReference = (reference, key) => reference ? `${referenceText(reference)}${referenceMarker(referenceSet, testKey, key, options.citations)}` : "–";
   const isEccentric = isEccentricProtocol(testKey);
   const isEndurance = testKey === "kons180";
   const includeDetails = options.includeDetails === true;
@@ -129,11 +126,13 @@ export function reportRows(testKey, group, referenceSet, operated, allGroups = {
       const leftStatus = rowOptions.noStatus ? "none" : referenceStatus(leftValue, reference);
       const statuses = orderedValues(rightValue, leftValue, rightStatus, leftStatus, order);
       rows.push({
-        cells: [label, getVal({0: values.referenceValue}, 0), "", getVal({0: values.involvedValue}, 0), lsi, referenceText(reference), ""],
+        cells: [label, getVal({0: values.referenceValue}, 0), "", getVal({0: values.involvedValue}, 0), lsi, annotatedReference(reference, referenceKey), ""],
         referenceStatus: statuses.referenceStatus,
         involvedStatus: statuses.involvedStatus,
         symmetry: parseFloat(lsi),
         hasReference: Boolean(reference),
+        canGradeReference: referenceCanGrade(reference),
+        hasQuartiles: Boolean(reference?.bySide) || Number.isFinite(reference?.median),
         noStatus: rowOptions.noStatus,
         noBar: rowOptions.noSymmetry,
       });
@@ -158,12 +157,13 @@ export function reportRows(testKey, group, referenceSet, operated, allGroups = {
       order,
     );
     rows.push({
-      cells: ["Mixed-ratio (%)", getVal({0: values.referenceValue}, 0), "", getVal({0: values.involvedValue}, 0), "–", referenceText(mixedReference), ""],
+      cells: ["Mixed-ratio (%)", getVal({0: values.referenceValue}, 0), "", getVal({0: values.involvedValue}, 0), "–", annotatedReference(mixedReference, "mixedRatio"), ""],
       referenceStatus: values.referenceStatus,
       involvedStatus: values.involvedStatus,
       symmetry: null,
       noBar: true,
       hasReference: Boolean(mixedReference),
+      canGradeReference: referenceCanGrade(mixedReference),
     });
   } else if (right || left) {
     if (isEndurance && includeDetails) {
@@ -182,25 +182,29 @@ export function reportRows(testKey, group, referenceSet, operated, allGroups = {
       });
     }
     const peakHqRef = metricReference(referenceSet, testKey, "hqPeak");
-    if (isEndurance && includeDetails && peakHqRef) {
+    if (isEndurance && peakHqRef && (includeDetails || referenceSet?.protocolSources?.[testKey]?.hqMetric === "peak")) {
       const rightPeakHq = hqValue(right, testKey, "torque");
       const leftPeakHq = hqValue(left, testKey, "torque");
       const values = orderedValues(rightPeakHq, leftPeakHq,
         referenceStatus(rightPeakHq, peakHqRef), referenceStatus(leftPeakHq, peakHqRef), order);
-      rows.push({cells: ["Huippuväännön HQ-suhde (%)", getVal({0: values.referenceValue}, 0), "", getVal({0: values.involvedValue}, 0), "–", referenceText(peakHqRef), ""],
+      rows.push({cells: ["Huippuväännön HQ-suhde (%)", getVal({0: values.referenceValue}, 0), "", getVal({0: values.involvedValue}, 0), "–", annotatedReference(peakHqRef, "hqPeak"), ""],
         referenceStatus: values.referenceStatus, involvedStatus: values.involvedStatus,
-        symmetry: null, hasReference: true, noBar: true, isHq: true});
+        symmetry: null, hasReference: true, canGradeReference: referenceCanGrade(peakHqRef), noBar: true, isHq: true});
     }
+    // Keep the overview to a single ratio when its selected benchmark is
+    // peak H/Q. The detailed page retains the additional work-based ratio.
+    if (isEndurance && peakHqRef && !includeDetails && referenceSet?.protocolSources?.[testKey]?.hqMetric === "peak") return rows;
     const rightHq = hqValue(right, testKey, isEndurance ? "averageWork" : "meanPeak");
     const leftHq = hqValue(left, testKey, isEndurance ? "averageWork" : "meanPeak");
     const hqRef = metricReference(referenceSet, testKey, "hq");
     const values = orderedValues(rightHq, leftHq, referenceStatus(rightHq, hqRef), referenceStatus(leftHq, hqRef), order);
     rows.push({
-      cells: ["HQ-ratio (%)", getVal({0: values.referenceValue}, 0), "", getVal({0: values.involvedValue}, 0), "–", referenceText(hqRef), ""],
+      cells: ["HQ-ratio (%)", getVal({0: values.referenceValue}, 0), "", getVal({0: values.involvedValue}, 0), "–", annotatedReference(hqRef, "hq"), ""],
       referenceStatus: values.referenceStatus,
       involvedStatus: values.involvedStatus,
       symmetry: null,
       hasReference: Boolean(hqRef),
+      canGradeReference: referenceCanGrade(hqRef),
       noBar: true,
       isHq: true,
     });

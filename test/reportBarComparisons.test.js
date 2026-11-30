@@ -55,5 +55,5 @@ test("missing sides are never plotted as zero; applicable reference bands are re
   const charts = reportBarComparisons("kons60", {left}, ref, "right");
   assert.equal(charts[0].series[1].value, null);
   assert.equal(charts[4].series[1].value, null);
-  assert.equal(charts[0].interval.mean, 239);
+  assert.equal(charts[0].interval.mean, 246);
 });

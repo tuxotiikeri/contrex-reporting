@@ -4,7 +4,7 @@ import { parsedFileData, patientProfile } from "../signals.js";
 import { referenceValues } from "../data/referenceValues.js";
 import { resolveComparisonSides } from "../utils/comparisonSides.js";
 import { reportMetricIndices } from "../utils/reportMetricDefinitions.js";
-import {referenceNumberText} from "../utils/referenceFormatting.js";
+import {referenceText} from "../utils/referenceFormatting.js";
 import {measurementProtocolKey} from "../utils/measurementMetadata.js";
 
 const testKeyForProgram = measurementProtocolKey;
@@ -24,11 +24,6 @@ const directionGroups = [
 const format = (value, decimals = 0) =>
   Number.isFinite(value) ? value.toFixed(decimals) : "–";
 
-const referenceText = (reference) => {
-  if (!reference) return "–";
-  if (reference.minimum != null) return `≥ ${reference.minimum}`;
-  return `${referenceNumberText(reference.mean, reference)} ± ${referenceNumberText(reference.sd, reference)}`;
-};
 
 export function MetricsSummary(props) {
   const data = createMemo(() => {

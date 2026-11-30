@@ -1,11 +1,32 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {peakComparisons, referenceInterval, comparisonScale} from "../src/utils/peakComparisons.js";
+import {peakComparisons, referenceInterval, comparisonScale, referenceSpans} from "../src/utils/peakComparisons.js";
+import {reportBarComparisons} from "../src/utils/reportBarComparisons.js";
+import {reportRows} from "../src/utils/reportRows.js";
 import {referenceValues} from "../src/data/referenceValues.js";
 
 const file = (side, protocol = "kons 60") => ({legSide: side, baseColor: side === "left" ? "red" : "green",
   rawObject: {programType: protocol, measurement: {"date(dd/mm/yyyy)": "12.11.2026"},
     analysis: {110: 300, 111: -150, 112: 280, 113: -120, 203: 4, 204: -2}}});
+
+test("Freire compares anatomical sides in UI and PDF regardless of display order", () => {
+  const refs = referenceValues["Naiset, teholajit (Freire)"];
+  const files = [file("right"), file("left")];
+  const chart = peakComparisons(files, refs, "quadriceps")[0];
+  const group = {right: files[0].rawObject.analysis, left: files[1].rawObject.analysis};
+  const pdfChart = reportBarComparisons("kons60", group, refs, "vasen")[0];
+  for (const comparison of [chart, pdfChart]) {
+    assert.deepEqual(referenceSpans(comparison), [
+      {interval: {mean: 162.2, lower: 130.9, upper: 207.8, hasSpread: true}, start: 0, end: 0.5},
+      {interval: {mean: 164.9, lower: 135.7, upper: 207.8, hasSpread: true}, start: 0.5, end: 1},
+    ]);
+  }
+  const row = reportRows("kons60", group, refs, "vasen").find(row => row.cells[0] === "Huippuvääntö (Nm)");
+  assert.equal(row.cells[5], "L 164.9 / R 162.2");
+  assert.equal(row.canGradeReference, false);
+  const con240 = peakComparisons([file("right", "kons 240")], refs, "quadriceps")[0];
+  assert.deepEqual(referenceSpans(con240), []);
+});
 
 test("peak bars use individual maximum peaks and normalized values, not mean peaks", () => {
   const files = [file("left"), file("right")];
@@ -14,7 +35,7 @@ test("peak bars use individual maximum peaks and normalized values, not mean pea
   assert.deepEqual(q[0].series.map(item => item.value), [300, 300]);
   assert.deepEqual(q[1].series.map(item => item.value), [4, 4]);
   assert.deepEqual(q[0].series.map(item => item.color), ["red", "green"]);
-  assert.equal(q[0].reference.mean, 239);
+  assert.equal(q[0].reference.mean, 246);
   assert.deepEqual(files, before);
 });
 
