@@ -11,6 +11,7 @@ import { numberUtils } from "./utils";
 import {referenceValues} from "../data/referenceValues.js";
 import {reportChartSize, reportFilename} from "./reportExport.js";
 import {referenceCitations, referenceCitationText} from "./referenceSources.js";
+import {referenceTableHeading} from "./referenceFormatting.js";
 import {reportMetricIndices} from "./reportMetricDefinitions.js";
 import {reportBarComparisons} from "./reportBarComparisons.js";
 import {drawPdfComparisonBars} from "./pdfComparisonBars.js";
@@ -236,7 +237,7 @@ function renderReportTable(pdf, rows, startY, x = 10, framed = false, involvedSi
   autoTable(pdf, {
     startY,
     margin: {left: x},
-    head: [["Mittari", legs.reference, "", legs.involved, "Symmetria %", "Viitearvo\n(keskiarvo ± SD)", "Status"]],
+    head: [["Mittari", legs.reference, "", legs.involved, "Symmetria %", referenceTableHeading(rows), "Status"]],
     body: rows.map((row) => row.cells ?? row),
     theme: "plain",
     tableWidth: 162,

@@ -11,6 +11,27 @@ export function referenceCanGrade(reference) {
   return Number.isFinite(reference.minimum) || (Number.isFinite(reference.mean) && Number.isFinite(reference.sd) && reference.sd > 0);
 }
 
+export function referenceFormat(reference) {
+  if (Number.isFinite(reference?.median)) return "median";
+  if (Number.isFinite(reference?.minimum)) return Number.isFinite(reference.maximum) ? "range" : "minimum";
+  if (Number.isFinite(reference?.mean) && Number.isFinite(reference.sd)
+    && reference.dispersionType !== "study-level" && !reference.descriptiveOnly) return "meanSD";
+  if (Number.isFinite(reference?.mean)) return "mean";
+}
+
+const referenceHeadings = {
+  median: "Viitearvo\n(mediaani [P25–P75])",
+  meanSD: "Viitearvo\n(keskiarvo ± SD)",
+  range: "Viitearvo\n(vaihteluväli)",
+  minimum: "Viitearvo\n(vähimmäisarvo)",
+  mean: "Viitearvo\n(keskiarvo)",
+};
+
+export function referenceTableHeading(rows) {
+  const formats = new Set(rows.map(row => row.referenceFormat).filter(Boolean));
+  return formats.size === 1 ? referenceHeadings[formats.values().next().value] : "Viitearvo";
+}
+
 export function referenceText(reference, unit) {
   if (!reference) return "–";
   const number = value => referenceNumberText(value, unit);

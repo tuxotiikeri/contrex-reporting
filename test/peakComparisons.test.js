@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {peakComparisons, referenceInterval, comparisonScale} from "../src/utils/peakComparisons.js";
 import {reportBarComparisons} from "../src/utils/reportBarComparisons.js";
 import {reportRows} from "../src/utils/reportRows.js";
+import {referenceTableHeading} from "../src/utils/referenceFormatting.js";
+import {translate} from "../src/i18n/catalog.js";
 import {referenceValues} from "../src/data/referenceValues.js";
 
 const file = (side, protocol = "kons 60") => ({legSide: side, baseColor: side === "left" ? "red" : "green",
@@ -19,7 +21,12 @@ test("Freire uses the higher median and its original quartiles as a shared refer
     assert.deepEqual(comparison.interval, {mean: 164.9, lower: 135.7, upper: 207.8, hasSpread: true});
   }
   assert.deepEqual(refs.metrics.kons60.bwExt, {median: 2.8, q1: 2.3, q3: 3});
-  const row = reportRows("kons60", group, refs, "vasen").find(row => row.cells[0] === "Huippuvääntö (Nm)");
+  const rows = reportRows("kons60", group, refs, "vasen");
+  assert.equal(translate(referenceTableHeading(rows), "en"), "Reference value\n(median [P25–P75])");
+  const risberg = reportRows("kons60", group, referenceValues["Naiset jalkapallo, elite"], "vasen");
+  assert.equal(translate(referenceTableHeading(risberg), "en"), "Reference value\n(mean ± SD)");
+  assert.equal(translate(referenceTableHeading([...rows, ...risberg]), "en"), "Reference value");
+  const row = rows.find(row => row.cells[0] === "Huippuvääntö (Nm)");
   assert.equal(row.cells[5], "165 [136–208]");
   assert.equal(row.canGradeReference, false);
   const con240 = peakComparisons([file("right", "kons 240")], refs, "quadriceps")[0];

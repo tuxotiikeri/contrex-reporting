@@ -1,6 +1,6 @@
 import {symmetryPercent, padRoundDecimalsToLength} from "./numberUtils.js";
 import * as numberUtils from "./numberUtils.js";
-import {referenceText, referenceCanGrade} from "./referenceFormatting.js";
+import {referenceText, referenceCanGrade, referenceFormat} from "./referenceFormatting.js";
 import {referenceMarker} from "./referenceSources.js";
 import {mixedRatio, reportMetricIndices, movementChannelMetricIndices, isEccentricProtocol, hqRatioFromChannels} from "./reportMetricDefinitions.js";
 const reportColors = {ink: [42, 57, 64]};
@@ -133,6 +133,7 @@ export function reportRows(testKey, group, referenceSet, operated, allGroups = {
         involvedStatus: statuses.involvedStatus,
         symmetry: parseFloat(lsi),
         hasReference: Boolean(reference),
+        referenceFormat: referenceFormat(reference),
         canGradeReference: referenceCanGrade(reference),
         noStatus: rowOptions.noStatus,
         noBar: rowOptions.noSymmetry,
@@ -164,6 +165,7 @@ export function reportRows(testKey, group, referenceSet, operated, allGroups = {
       symmetry: null,
       noBar: true,
       hasReference: Boolean(mixedReference),
+      referenceFormat: referenceFormat(mixedReference),
       canGradeReference: referenceCanGrade(mixedReference),
     });
   } else if (right || left) {
@@ -190,7 +192,8 @@ export function reportRows(testKey, group, referenceSet, operated, allGroups = {
         referenceStatus(rightPeakHq, peakHqRef), referenceStatus(leftPeakHq, peakHqRef), order);
       rows.push({cells: ["Huippuväännön HQ-suhde (%)", getVal({0: values.referenceValue}, 0), "", getVal({0: values.involvedValue}, 0), "–", annotatedReference(peakHqRef, "hqPeak"), ""],
         referenceStatus: values.referenceStatus, involvedStatus: values.involvedStatus,
-        symmetry: null, hasReference: true, canGradeReference: referenceCanGrade(peakHqRef), noBar: true, isHq: true});
+        symmetry: null, hasReference: true, referenceFormat: referenceFormat(peakHqRef),
+        canGradeReference: referenceCanGrade(peakHqRef), noBar: true, isHq: true});
     }
     // Keep the overview to a single ratio when its selected benchmark is
     // peak H/Q. The detailed page retains the additional work-based ratio.
@@ -205,6 +208,7 @@ export function reportRows(testKey, group, referenceSet, operated, allGroups = {
       involvedStatus: values.involvedStatus,
       symmetry: null,
       hasReference: Boolean(hqRef),
+      referenceFormat: referenceFormat(hqRef),
       canGradeReference: referenceCanGrade(hqRef),
       noBar: true,
       isHq: true,

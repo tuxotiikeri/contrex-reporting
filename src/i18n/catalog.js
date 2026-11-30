@@ -1,5 +1,9 @@
 // Finnish display text is the key. Stored values and CTM metadata are never translated.
 export const english = {
+  "Viitearvo\n(mediaani [P25–P75])": "Reference value\n(median [P25–P75])",
+  "Viitearvo\n(vaihteluväli)": "Reference value\n(range)",
+  "Viitearvo\n(vähimmäisarvo)": "Reference value\n(minimum)",
+  "Viitearvo\n(keskiarvo)": "Reference value\n(mean)",
   "Naiset, kamppailulajit (Freire)": "Women, Combat (Freire)",
   "Miehet, kamppailulajit (Freire)": "Men, Combat (Freire)",
   "Naiset, teholajit (Freire)": "Women, Power (Freire)",
