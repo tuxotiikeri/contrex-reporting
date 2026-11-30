@@ -1,5 +1,5 @@
 import {reportText} from "../i18n/pdf.js";
-import {comparisonScale, referenceSpans} from "./peakComparisons.js";
+import {comparisonScale} from "./peakComparisons.js";
 
 const label = (value, decimals = 0) => Number.isFinite(value)
   ? value.toFixed(decimals) : "–";
@@ -28,11 +28,9 @@ export function drawPdfComparisonBars(pdf, charts, top = 132) {
     const subtitle = chart.unit === "%" ? "%" : reportText(pdf,
       chart.unit === "Nm" ? "Huippuvääntö (Nm)" : "Huippuvääntö (Nm / kg)");
     pdf.text(subtitle, x + width / 2, top + 6, {align: "center"});
-    const spans = referenceSpans(chart);
-    for (const {interval, start, end} of spans) {
-      if (!interval.hasSpread) continue;
+    if (chart.interval?.hasSpread) {
       pdf.setFillColor(229, 231, 235);
-      pdf.rect(left + start * (right - left), y(interval.upper), (end - start) * (right - left), y(interval.lower) - y(interval.upper), "F");
+      pdf.rect(left, y(chart.interval.upper), right - left, y(chart.interval.lower) - y(chart.interval.upper), "F");
     }
     pdf.setDrawColor(160, 167, 173);
     pdf.setLineWidth(0.15);
@@ -61,14 +59,14 @@ export function drawPdfComparisonBars(pdf, charts, top = 132) {
       pdf.setFontSize(5.8);
       pdf.text(reportText(pdf, entry.side === "left" ? "Vasen" : "Oikea"), center, baseline + 3.2, {align: "center"});
     });
-    for (const {interval, start, end} of spans) {
+    if (chart.interval) {
       pdf.setDrawColor(107, 114, 128);
       pdf.setLineDashPattern([0.7, 0.5], 0);
-      pdf.line(left + start * (right - left), y(interval.mean), left + end * (right - left), y(interval.mean));
+      pdf.line(left, y(chart.interval.mean), right, y(chart.interval.mean));
       pdf.setLineDashPattern([], 0);
     }
   });
-  if (charts.some(chart => referenceSpans(chart).length)) {
+  if (charts.some(chart => chart.interval)) {
     pdf.setFontSize(5.8);
     pdf.setTextColor(107, 114, 128);
     pdf.text(reportText(pdf, "Harmaa alue: viitearvon vaihteluväli; katkoviiva: viitetaso."), 10, baseline + 9);

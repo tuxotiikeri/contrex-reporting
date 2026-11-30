@@ -8,7 +8,7 @@ export const english = {
   "Miehet, kestävyys (Freire)": "Men, Endurance (Freire)",
   "Naiset, taitolajit (Freire)": "Women, Skill (Freire)",
   "Miehet, taitolajit (Freire)": "Men, Skill (Freire)",
-  "L = vasen, R = oikea. Taulukossa mediaani, palkkikuvaajassa lisäksi P25–P75.": "L = left, R = right. Tables show the median, bar charts also show P25–P75.",
+  "Yhteinen viite molemmille jaloille: suurempi mediaani ja saman jalan P25–P75.": "Shared reference for both legs: the higher median and P25–P75 from the same leg.",
   "Biodex System 4 Pro, kons60, viiden toiston suurin huippuvääntö.": "Biodex System 4 Pro, con60, highest peak torque of five repetitions.",
   "Viite: mediaani [Q1–Q3]": "Reference: median [Q1–Q3]",
   "Andrade et al. (2012), n=52; dominoivan jalan viite.": "Andrade et al. (2012), n=52; dominant-leg reference.",

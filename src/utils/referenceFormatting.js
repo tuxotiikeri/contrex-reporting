@@ -13,9 +13,6 @@ export function referenceCanGrade(reference) {
 
 export function referenceText(reference) {
   if (!reference) return "–";
-  if (reference.bySide) {
-    return `L ${referenceNumberText(reference.bySide.left.median)} / R ${referenceNumberText(reference.bySide.right.median)}`;
-  }
   const number = value => referenceNumberText(value, reference);
   if (Number.isFinite(reference.median)) return `${number(reference.median)} [${number(reference.q1)}–${number(reference.q3)}]`;
   if (reference.minimum != null && reference.maximum != null) return `${reference.minimum}-${reference.maximum}`;

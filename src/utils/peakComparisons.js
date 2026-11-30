@@ -44,19 +44,8 @@ export function peakComparisons(files, referenceSet, muscle) {
   }));
 }
 
-// Shared references cover the plot; side-specific references cover each bar's slot.
-export function referenceSpans(chart) {
-  if (chart.interval) return [{interval: chart.interval, start: 0, end: 1}];
-  const {bySide} = chart.reference ?? {};
-  if (!bySide) return [];
-  return chart.series.flatMap(({side}, index) => {
-    const interval = referenceInterval(bySide[side]);
-    return interval ? [{interval, start: index / chart.series.length, end: (index + 1) / chart.series.length}] : [];
-  });
-}
-
 export function comparisonScale(chart) {
-  const highest = Math.max(0, ...referenceSpans(chart).map(({interval}) => interval.upper), ...chart.series.map(item => item.value ?? 0));
+  const highest = Math.max(0, chart.interval?.upper ?? 0, ...chart.series.map(item => item.value ?? 0));
   const target = (highest || 1) * 1.2;
   const magnitude = 10 ** Math.floor(Math.log10(target / 3));
   const step = [1, 2, 5, 10].map(value => value * magnitude).find(value => target / value <= 4);

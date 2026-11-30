@@ -132,7 +132,7 @@ export function reportRows(testKey, group, referenceSet, operated, allGroups = {
         symmetry: parseFloat(lsi),
         hasReference: Boolean(reference),
         canGradeReference: referenceCanGrade(reference),
-        hasQuartiles: Boolean(reference?.bySide) || Number.isFinite(reference?.median),
+        hasQuartiles: Number.isFinite(reference?.median),
         noStatus: rowOptions.noStatus,
         noBar: rowOptions.noSymmetry,
       });

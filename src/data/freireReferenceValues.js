@@ -32,18 +32,24 @@ export const freireReferenceValues = Object.fromEntries(groups.flatMap(({name, t
       return {q1, median, q3};
     }
 
+    function sharedReference(leftColumn, unit) {
+      const left = quartiles(leftColumn, unit);
+      const right = quartiles(leftColumn + 2, unit);
+      return right.median > left.median ? right : left;
+    }
+
     const label = `${sex}, ${name} (Freire)`;
     return [label, {
       label,
       source: `Freire et al. (2025), ${table}.`,
       doi: "10.5114/biolsport.2025.148534",
-      note: "L = vasen, R = oikea. Taulukossa mediaani, palkkikuvaajassa lisäksi P25–P75.",
+      note: "Yhteinen viite molemmille jaloille: suurempi mediaani ja saman jalan P25–P75.",
       details: "Biodex System 4 Pro, kons60, viiden toiston suurin huippuvääntö.",
       metrics: {kons60: {
-        torqueExt: {bySide: {left: quartiles(0, 0), right: quartiles(2, 0)}},
-        bwExt: {bySide: {left: quartiles(0, 1), right: quartiles(2, 1)}},
-        torqueFlex: {bySide: {left: quartiles(4, 0), right: quartiles(6, 0)}},
-        bwFlex: {bySide: {left: quartiles(4, 1), right: quartiles(6, 1)}},
+        torqueExt: sharedReference(0, 0),
+        bwExt: sharedReference(0, 1),
+        torqueFlex: sharedReference(4, 0),
+        bwFlex: sharedReference(4, 1),
       }},
     }];
   }),

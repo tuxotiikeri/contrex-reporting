@@ -2,7 +2,7 @@ import {For, Show, createMemo, createSignal, onMount, onCleanup} from "solid-js"
 import {language, sideLabel, t} from "../i18n/index.js";
 import {patientProfile} from "../signals.js";
 import {referenceValues} from "../data/referenceValues.js";
-import {peakComparisons, comparisonScale, referenceSpans} from "../utils/peakComparisons.js";
+import {peakComparisons, comparisonScale} from "../utils/peakComparisons.js";
 
 const number = (value, decimals = 0) => Number.isFinite(value)
   ? new Intl.NumberFormat(language() === "en" ? "en-GB" : "fi-FI", {maximumFractionDigits: decimals, minimumFractionDigits: decimals}).format(value) : "–";
@@ -45,7 +45,6 @@ function ComparisonBarChart(props) {
   const chart = () => props.chart;
   const geometry = () => props.geometry();
   const scale = createMemo(() => comparisonScale(chart()));
-  const spans = createMemo(() => referenceSpans(chart()));
   const width = () => Math.max(cardWidth(), chart().series.length * 53 + 42);
   const plotWidth = () => width() - 46;
   const baseline = () => geometry().baseline;
@@ -57,13 +56,13 @@ function ComparisonBarChart(props) {
       <title>{`${t(chart().label)} (${chart().unit})`}</title>
       <text x={width() / 2} y={27 * geometry().scale} text-anchor="middle" font-size="12" font-weight="600">{t(chart().label)}</text>
       <text x="34" y={78 * geometry().scale} font-size={13 * geometry().scale}>{chart().unit}</text>
-      <For each={spans()}>{({interval, start, end}) =>
-        <Show when={interval.hasSpread}>
-          <rect data-reference-band x={34 + start * plotWidth()} y={y(interval.upper)} width={(end - start) * plotWidth()} height={y(interval.lower) - y(interval.upper)} fill="#e5e7eb">
-            <title>{`${t("Viitearvo")}: ${number(interval.lower, chart().reference?.bySide ? 1 : chart().decimals)}–${number(interval.upper, chart().reference?.bySide ? 1 : chart().decimals)} ${chart().unit}`}</title>
+      <Show when={chart().interval}>{interval =>
+        <Show when={interval().hasSpread}>
+          <rect data-reference-band x="34" y={y(interval().upper)} width={plotWidth()} height={y(interval().lower) - y(interval().upper)} fill="#e5e7eb">
+            <title>{`${t("Viitearvo")}: ${number(interval().lower, chart().decimals)}–${number(interval().upper, chart().decimals)} ${chart().unit}`}</title>
           </rect>
         </Show>
-      }</For>
+      }</Show>
       <For each={scale().ticks}>{tick => <g>
         <line x1="30" x2="34" y1={y(tick)} y2={y(tick)} stroke="#9ca3af" />
         <text data-comparison-y-tick x="27" y={y(tick) + 3.5 * geometry().scale} text-anchor="end" fill="black">{number(tick, tick % 1 ? 1 : 0)}</text>
@@ -80,12 +79,12 @@ function ComparisonBarChart(props) {
         <text data-comparison-x-tick x={center(index())} y={baseline() + 28 * geometry().scale} text-anchor="middle" fill="black">{sideLabel(entry.side)}</text>
         <Show when={entry.date}><text x={center(index())} y={baseline() + 43 * geometry().scale} text-anchor="middle" font-size={8.5 * geometry().scale}>{entry.date}</text></Show>
       </g>}</For>
-      <For each={spans()}>{({interval, start, end}) => <line data-reference-mean x1={34 + start * plotWidth()} x2={34 + end * plotWidth()} y1={y(interval.mean)} y2={y(interval.mean)} stroke="#6b7280" stroke-width="1.3" stroke-dasharray="4 3" />}</For>
+      <Show when={chart().interval}>{interval => <line data-reference-mean x1="34" x2={34 + plotWidth()} y1={y(interval().mean)} y2={y(interval().mean)} stroke="#6b7280" stroke-width="1.3" stroke-dasharray="4 3" />}</Show>
     </svg>
     <p class="comparison-reference-caption">
-      <Show when={spans().length} fallback={t("Ei viitearvoa")}>
+      <Show when={chart().interval} fallback={t("Ei viitearvoa")}>
         <span class="comparison-reference-swatch" />
-        {chart().reference?.bySide || Number.isFinite(chart().reference?.median) ? t("Viite: mediaani [Q1–Q3]") : chart().interval?.hasSpread && Number.isFinite(chart().reference?.mean) ? t("Viite: keskiarvo ± SD") : t("Viitearvo")}
+        {Number.isFinite(chart().reference?.median) ? t("Viite: mediaani [Q1–Q3]") : chart().interval?.hasSpread && Number.isFinite(chart().reference?.mean) ? t("Viite: keskiarvo ± SD") : t("Viitearvo")}
       </Show>
     </p>
   </section>;
