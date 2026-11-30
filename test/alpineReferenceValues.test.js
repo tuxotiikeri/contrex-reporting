@@ -16,8 +16,8 @@ test("alpine 30 and 60 eccentric tests use the same approved muscle-specific ref
       const bw = rows.filter(row => row.cells[0] === "Huippuvääntö (Nm / kg)");
       assert.equal(Number(bw[0].cells[1]), 4.5); // Flex channel = quadriceps in eccentric testing.
       assert.equal(Number(bw[1].cells[1]), 1.5);
-      assert.equal(bw[0].cells[5], `${mean} ± ${sd}`);
-      assert.equal(bw[1].cells[5], `${hMean} ± ${hSd}`);
+      assert.equal(bw[0].cells[5], `${Number(mean.toFixed(1))} ± ${Number(sd.toFixed(1))}`);
+      assert.equal(bw[1].cells[5], `${Number(hMean.toFixed(1))} ± ${Number(hSd.toFixed(1))}`);
       assert.equal(bw[0].hasReference, true);
       assert.equal(bw[1].hasReference, true);
       assert.equal(rows.at(-1).cells[0], "Mixed-ratio (%)");

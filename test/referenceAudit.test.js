@@ -19,7 +19,7 @@ test("female con180/240 retain original mean-SD torques and median-quartile BW s
   assert.deepEqual(female.metrics.kons240.bwExt, {median: 1.57, q1: 1.43, q3: 1.76});
   assert.deepEqual(female.metrics.kons180.bwFlex, {median: 1.09, q1: .97, q3: 1.2});
   const ref = female.metrics.kons240.bwExt;
-  assert.equal(referenceText(ref), "1.57 [1.43–1.76]");
+  assert.equal(referenceText(ref, "Nm/kg"), "1.6 [1.4–1.8]");
   assert.equal(referenceCanGrade(ref), false);
   assert.deepEqual(referenceInterval(ref), {mean: 1.57, lower: 1.43, upper: 1.76, hasSpread: true});
   assert.equal(female.protocolSources.kons180.repetitions, 10);
@@ -33,8 +33,7 @@ test("quartiles are descriptive and cannot produce a reference red cross", () =>
   const row = rows.find(r => r.cells?.[0] === "Huippuvääntö (Nm / kg)");
   assert.equal(row.involvedStatus, "none");
   assert.equal(row.canGradeReference, false);
-  assert.equal(row.hasQuartiles, true);
-  assert.equal(row.cells[5], "1.57 [1.43–1.76]");
+  assert.equal(row.cells[5], "1.6 [1.4–1.8]");
   assert.ok(Number.isFinite(row.symmetry)); // LSI remains an independent criterion.
 });
 
@@ -71,7 +70,7 @@ test("source markers remain stable across protocols, tables and ratio-specific l
   assert.equal(referenceMarker(female, "kons180", "bwExt", citations), "**");
   assert.equal(referenceMarker(female, "eks30", "mixedRatio", citations), "****");
   const rows = reportRows("eks30", group, female, "right", {kons240: group}, {citations});
-  assert.equal(rows.find(r => r.cells?.[0] === "Huippuvääntö (Nm)").cells[5], "160.65 ± 34.61***");
+  assert.equal(rows.find(r => r.cells?.[0] === "Huippuvääntö (Nm)").cells[5], "161 ± 35***");
   assert.equal(rows.at(-1).cells[5], "100-130****");
   assert.match(referenceCitationText(citations[1], text => translate(text, "en")), /median \[Q1–Q3\]/);
 });
@@ -81,7 +80,7 @@ test("audited original cohorts replace inappropriate aggregate SDs and incorrect
   assert.deepEqual(men.metrics.kons60.torqueExt, {mean: 246, sd: 44});
   assert.deepEqual(men.metrics.kons60.torqueFlex, {mean: 160, sd: 30});
   const uncertain = men.metrics.kons60.bwExt;
-  assert.equal(referenceText(uncertain), "3.17 (SD –)");
+  assert.equal(referenceText(uncertain, "Nm/kg"), "3.2 (SD –)");
   assert.equal(referenceCanGrade(uncertain), false);
   assert.equal(referenceInterval(uncertain).hasSpread, false);
   assert.equal(referenceValues["Miehet jalkapallo, non-elite"].metrics.kons60.bwExt.sd, .42);

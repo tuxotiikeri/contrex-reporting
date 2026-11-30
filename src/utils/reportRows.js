@@ -70,7 +70,9 @@ function orderedValues(rightValue, leftValue, rightStatus, leftStatus, order) {
 }
 
 export function reportRows(testKey, group, referenceSet, operated, allGroups = {}, options = {}) {
-  const annotatedReference = (reference, key) => reference ? `${referenceText(reference)}${referenceMarker(referenceSet, testKey, key, options.citations)}` : "–";
+  const annotatedReference = (reference, key) => reference
+    ? `${referenceText(reference, key === "bwExt" || key === "bwFlex" ? "Nm/kg" : undefined)}${referenceMarker(referenceSet, testKey, key, options.citations)}`
+    : "–";
   const isEccentric = isEccentricProtocol(testKey);
   const isEndurance = testKey === "kons180";
   const includeDetails = options.includeDetails === true;
@@ -132,7 +134,6 @@ export function reportRows(testKey, group, referenceSet, operated, allGroups = {
         symmetry: parseFloat(lsi),
         hasReference: Boolean(reference),
         canGradeReference: referenceCanGrade(reference),
-        hasQuartiles: Number.isFinite(reference?.median),
         noStatus: rowOptions.noStatus,
         noBar: rowOptions.noSymmetry,
       });

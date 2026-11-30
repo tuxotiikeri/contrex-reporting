@@ -20,7 +20,7 @@ test("Freire uses the higher median and its original quartiles as a shared refer
   }
   assert.deepEqual(refs.metrics.kons60.bwExt, {median: 2.8, q1: 2.3, q3: 3});
   const row = reportRows("kons60", group, refs, "vasen").find(row => row.cells[0] === "Huippuvääntö (Nm)");
-  assert.equal(row.cells[5], "164.9 [135.7–207.8]");
+  assert.equal(row.cells[5], "165 [136–208]");
   assert.equal(row.canGradeReference, false);
   const con240 = peakComparisons([file("right", "kons 240")], refs, "quadriceps")[0];
   assert.equal(con240.interval, null);

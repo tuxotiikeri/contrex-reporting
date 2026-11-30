@@ -45,15 +45,15 @@ test("Liu BW references display at most two decimals while retaining calculation
     for (const metrics of Object.values(ref.metrics)) {
       for (const bw of [metrics.bwExt, metrics.bwFlex]) {
         for (const value of [bw.mean, bw.sd]) {
-          assert.match(referenceNumberText(value, bw), /^\d+(\.\d{1,2})?$/);
+          assert.match(referenceNumberText(value, "Nm/kg"), /^\d+(\.\d)?$/);
         }
       }
     }
   }
   const rows = reportRows("kons60", {right: data, left: data}, male, "right");
-  assert.equal(rows.find(row => row.cells[0] === "Huippuvääntö (Nm / kg)").cells[5], "2.51 ± 0.51");
+  assert.equal(rows.find(row => row.cells[0] === "Huippuvääntö (Nm / kg)").cells[5], "2.5 ± 0.5");
   assert.equal(male.metrics.kons60.bwExt.mean, 2.5061);
-  assert.equal(referenceNumberText(1.2, {displayDecimals: 2}), "1.2");
+  assert.equal(referenceNumberText(1.2, "Nm/kg"), "1.2");
 });
 
 test("angle norms are displayed without a symmetry bar, LSI or status", () => {
@@ -77,7 +77,7 @@ test("180 peak H/Q reference is not applied to endurance work H/Q or total work"
   const rows = reportRows("kons180", {right: data, left: data}, male, "right", {}, {includeDetails: true});
   const peak = rows.find(row => row.cells[0] === "Huippuväännön HQ-suhde (%)");
   assert.equal(Number(peak.cells[1]), 50);
-  assert.equal(peak.cells[5], "55.8 ± 13.99");
+  assert.equal(peak.cells[5], "56 ± 14");
   const work = rows.find(row => row.cells[0] === "HQ-ratio (%)");
   assert.equal(work.cells[5], "–");
   assert.ok(Math.abs(Number(work.cells[1]) - 100 * 80 / 180) < 0.1);

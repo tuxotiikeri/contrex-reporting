@@ -59,7 +59,7 @@ function ComparisonBarChart(props) {
       <Show when={chart().interval}>{interval =>
         <Show when={interval().hasSpread}>
           <rect data-reference-band x="34" y={y(interval().upper)} width={plotWidth()} height={y(interval().lower) - y(interval().upper)} fill="#e5e7eb">
-            <title>{`${t("Viitearvo")}: ${number(interval().lower, chart().decimals)}–${number(interval().upper, chart().decimals)} ${chart().unit}`}</title>
+            <title>{`${t("Viitearvo")}: ${number(interval().lower, chart().unit === "Nm/kg" ? 1 : 0)}–${number(interval().upper, chart().unit === "Nm/kg" ? 1 : 0)} ${chart().unit}`}</title>
           </rect>
         </Show>
       }</Show>

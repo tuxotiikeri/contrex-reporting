@@ -80,7 +80,7 @@ export function MetricsSummary(props) {
               {(group) => <>
                 <tr class="bg-gray-50"><th colspan="5" class="px-2 py-1.5 text-left font-semibold text-gray-700">{t(group.title)}</th></tr>
                 <For each={data().filter((row) => row.direction === group.direction)}>
-                  {(row) => <tr class="border-b border-gray-100"><td class="px-2 py-1.5">{t(row.label)} ({row.unit})</td><td class="px-2 py-1.5 text-right">{format(row.right, row.decimals)}</td><td class="px-2 py-1.5 text-right">{format(row.left, row.decimals)}</td><td class={`px-2 py-1.5 text-right ${row.lsi != null && Math.abs(row.lsi - 100) > 10 ? "font-semibold text-red-600" : ""}`}>{row.lsi == null ? "–" : `${format(row.lsi, 0)} %`}</td><td class="px-2 py-1.5 text-right text-gray-600">{referenceText(row.ref)}</td></tr>}
+                  {(row) => <tr class="border-b border-gray-100"><td class="px-2 py-1.5">{t(row.label)} ({row.unit})</td><td class="px-2 py-1.5 text-right">{format(row.right, row.decimals)}</td><td class="px-2 py-1.5 text-right">{format(row.left, row.decimals)}</td><td class={`px-2 py-1.5 text-right ${row.lsi != null && Math.abs(row.lsi - 100) > 10 ? "font-semibold text-red-600" : ""}`}>{row.lsi == null ? "–" : `${format(row.lsi, 0)} %`}</td><td class="px-2 py-1.5 text-right text-gray-600">{referenceText(row.ref, row.unit)}</td></tr>}
                 </For>
               </>}
             </For>

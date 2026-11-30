@@ -41,8 +41,8 @@ test("female elite handball con60 uses original Risberg means, SDs and protocol-
   }
   const rows = reportRows("kons60", group, handball, "oikea");
   const peaks = rows.filter(row => row.cells?.[0] === "Huippuvääntö (Nm)");
-  assert.equal(peaks[0].cells[5], "166.3 ± 24.4");
-  assert.equal(peaks[1].cells[5], "95.4 ± 14.1");
+  assert.equal(peaks[0].cells[5], "166 ± 24");
+  assert.equal(peaks[1].cells[5], "95 ± 14");
   for (const row of peaks) {
     assert.notEqual(row.referenceStatus, "fail");
     assert.notEqual(row.involvedStatus, "fail");
@@ -59,8 +59,8 @@ test("female elite handball con60 uses original Risberg means, SDs and protocol-
 test("reported example no longer fails absolute torque reference, with identical norms for both legs", () => {
   const rows = reportRows("kons60", group, refs, "oikea");
   const peaks = rows.filter(row => row.cells?.[0] === "Huippuvääntö (Nm)");
-  assert.equal(peaks[0].cells[5], "147.7 ± 23.5");
-  assert.equal(peaks[1].cells[5], "87.4 ± 13.6");
+  assert.equal(peaks[0].cells[5], "148 ± 24");
+  assert.equal(peaks[1].cells[5], "87 ± 14");
   assert.equal(peaks[0].referenceStatus, "warning"); // 145: below mean, within one SD
   assert.equal(peaks[0].involvedStatus, "none");
   assert.equal(peaks[1].referenceStatus, "none");

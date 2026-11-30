@@ -17,7 +17,6 @@ export const english = {
   "Forbes et al. (2009), U18, n=29; dominoivan jalan viite.": "Forbes et al. (2009), U18, n=29; dominant-leg reference.",
   "Biodex System 3, lonkka 90°, yksilöllinen liikerata; viisi yritystä, toistojen 2–4 huippujen keskiarvo.": "Biodex System 3, hip 90°, individual ROM; five trials, mean peaks of repetitions 2–4.",
   "Koukistuksen Nm/kg-hajonta ei ole varmennettu alkuperäistaulukosta.": "Flexion Nm/kg dispersion has not been verified from the original table.",
-  "Viitearvo\n(ks. lähde)": "Reference value\n(see source)",
   "Brígido-Fernández et al. (2022), n=68; dominoivan jalan viite.": "Brígido-Fernández et al. (2022), n=68; dominant-leg reference.",
   "Zhang et al. (2021), n=14; dominoivan jalan viite.": "Zhang et al. (2021), n=14; dominant-leg reference.",
   "Andrade et al. (2012), n=17; dominoivan jalan viite.": "Andrade et al. (2012), n=17; dominant-leg reference.",
