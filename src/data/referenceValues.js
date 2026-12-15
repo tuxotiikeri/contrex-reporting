@@ -1,6 +1,7 @@
 // Reference sets are deliberately kept outside the report components so new
 // populations can be added without changing the rendering code.
 import {liuReferenceValues} from "./liuReferenceValues.js";
+import {lempiReferenceValues} from "./lempiReferenceValues.js";
 import {freireReferenceValues} from "./freireReferenceValues.js";
 import {femaleFootballProtocolSources, femaleFootballAdditionalMetrics, femaleFootballMaximumWork} from "./femaleFootballReferences.js";
 
@@ -185,6 +186,7 @@ export const referenceValues = {
     },
   },
   ...freireReferenceValues,
+  ...lempiReferenceValues,
   ...liuReferenceValues,
 };
 

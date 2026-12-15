@@ -12,7 +12,9 @@ const testKeyForProgram = measurementProtocolKey;
 const metrics = [
   { label: "Huippuvääntö", unit: "Nm", metric: "torque", refExt: "torqueExt", refFlex: "torqueFlex" },
   { label: "Huippuvääntö / kg", unit: "Nm/kg", metric: "bw", refExt: "bwExt", refFlex: "bwFlex", decimals: 2 },
+  { label: "Huippuvääntö keskimäärin", unit: "Nm", metric: "meanPeak", refExt: "meanPeakExt", refFlex: "meanPeakFlex", onlyWithReference: true },
   { label: "Työ keskimäärin", unit: "J", metric: "averageWork", refExt: "averageWorkExt", refFlex: "averageWorkFlex" },
+  { label: "Kokonaistyö", unit: "J", metric: "totalWork", refExt: "workExt", refFlex: "workFlex", onlyWithReference: true },
   { label: "Kulma huippuväännössä", unit: "°", metric: "peakAngle", refExt: "peakAngleExt", refFlex: "peakAngleFlex", noSymmetry: true },
 ];
 
@@ -39,7 +41,7 @@ export function MetricsSummary(props) {
     const rows = metrics.flatMap((metric) => [
       { ...metric, direction: "quadriceps", right: Math.abs(right?.[indices.quadriceps[metric.metric]]), left: Math.abs(left?.[indices.quadriceps[metric.metric]]), ref: testReferences?.[metric.refExt] },
       { ...metric, direction: "hamstrings", right: Math.abs(right?.[indices.hamstrings[metric.metric]]), left: Math.abs(left?.[indices.hamstrings[metric.metric]]), ref: testReferences?.[metric.refFlex] },
-    ]).map((row) => {
+    ]).filter(row => !row.onlyWithReference || row.ref).map((row) => {
       const involved = involvedSide === "left" ? row.left : involvedSide === "right" ? row.right : null;
       const nonInvolved = involvedSide === "left" ? row.right : involvedSide === "right" ? row.left : null;
       const lsi = !row.noSymmetry && involved && nonInvolved ? 100 * involved / nonInvolved : null;

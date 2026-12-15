@@ -548,7 +548,7 @@ export async function generatePDF() {
     // One unified clinical table per detail page. The former small statistics
     // table is intentionally merged under the relevant muscle heading here.
     drawPdfComparisonBars(pdf, reportBarComparisons(testDef.key, group, referenceSet, operated, groups));
-    const tableY = 195;
+    const tableY = 189;
     renderReportTable(
       pdf,
       reportRows(testDef.key, group, referenceSet, operated, groups, {includeDetails: true, citations}),

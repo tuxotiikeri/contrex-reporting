@@ -1,5 +1,13 @@
 // Finnish display text is the key. Stored values and CTM metadata are never translated.
 export const english = {
+  "Naiset, liikunnallisesti aktiiviset (LEMPI)": "Physically active women (LEMPI)",
+  "Miehet, liikunnallisesti aktiiviset (LEMPI)": "Physically active men (LEMPI)",
+  "LEMPI, paikallinen koonti. Tutkimus: Wang ym. (2026), CUT180.": "LEMPI, local analysis. Study: Wang et al. (2026), CUT180.",
+  "Julkaisun tutkimusryhmän Tegner 6,3 ± 1,8, harjoittelua vähintään 3 kertaa viikossa.": "Published cohort: Tegner 6.3 ± 1.8, training at least three times a week.",
+  "25 osallistujaa. Kons60: 49 jalkaa. Kons240: 49 jalkaa.": "25 participants. Con60: 49 legs. Con240: 49 legs.",
+  "18 osallistujaa. Kons60: 36 jalkaa. Kons240: 34 jalkaa.": "18 participants. Con60: 36 legs. Con240: 34 legs.",
+  "Huippuvääntö keskimäärin": "Mean peak torque",
+  "Huippuvääntö keskimäärin (Nm)": "Mean peak torque (Nm)",
   "Viitearvo\n(mediaani [P25–P75])": "Reference value\n(median [P25–P75])",
   "Viitearvo\n(vaihteluväli)": "Reference value\n(range)",
   "Viitearvo\n(vähimmäisarvo)": "Reference value\n(minimum)",

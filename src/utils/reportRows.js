@@ -91,7 +91,14 @@ export function reportRows(testKey, group, referenceSet, operated, allGroups = {
       ["Huippuvääntö (Nm / kg)", indices.bw, `bw${referenceSuffix}`],
       ["Työ keskimäärin (J)", indices.averageWork, `averageWork${referenceSuffix}`],
     ];
-    if (isEndurance) definitions.push(["Kokonaistyö (J)", indices.totalWork, `work${referenceSuffix}`]);
+    const meanPeakKey = `meanPeak${referenceSuffix}`;
+    const workKey = `work${referenceSuffix}`;
+    if (includeDetails && metricReference(referenceSet, testKey, meanPeakKey)) {
+      definitions.splice(1, 0, ["Huippuvääntö keskimäärin (Nm)", indices.meanPeak, meanPeakKey]);
+    }
+    if (isEndurance || (includeDetails && metricReference(referenceSet, testKey, workKey))) {
+      definitions.push(["Kokonaistyö (J)", indices.totalWork, workKey]);
+    }
     if (includeDetails) {
       definitions.push(
         ["Vääntö 0,2 s kohdalla (Nm)", indices.at200, `at200${referenceSuffix}`],
