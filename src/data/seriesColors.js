@@ -5,13 +5,18 @@ export const colors = {
   fallback: ["oklch(62.3% 0.214 259.815)", "oklch(68.5% 0.169 237.323)", "oklch(71.5% 0.143 215.221)"],
 };
 
-export function isometricTrialColours(files) {
-  const counts = {left: 0, right: 0};
-  return files.map(file => {
-    const side = file.legSide;
-    const index = counts[side] ?? 0;
-    counts[side] = index + 1;
-    return index === 0 ? side === "right" ? "#00ce73" : "#ff5964"
-      : `hsl(${(index * 137.508 + (side === "right" ? 140 : 5)) % 360} 65% 43%)`;
+// Count attempts separately for each measured direction and leg.
+export function isometricTrials(files, directions = files.map(f => f.rawObject.isometric?.protocol.direction)) {
+  const keys = files.map((file, i) => file.legSide + ":" + directions[i]);
+  const counts = new Map();
+  return files.map((file, i) => {
+    const key = keys[i];
+    const n = (counts.get(key) ?? 0) + 1;
+    counts.set(key, n);
+    const right = file.legSide === "right";
+    const lightness = [35, 63, 43, 26, 72][(n - 2) % 5];
+    const colour = n === 1 ? (right ? "#00ce73" : "#ff5964")
+      : `hsl(${right ? 151 : 356} 78% ${lightness}%)`;
+    return {colour, attempt: n > 1 || keys.lastIndexOf(key) > i ? n : null};
   });
 }

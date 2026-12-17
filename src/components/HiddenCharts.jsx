@@ -41,7 +41,7 @@ export function HiddenCharts() {
         const series = createMemo(() => colouredIsometricSeries(parsedFileData().filter(f => isometricProtocol(f)?.key === key), isometricOnsets()));
         return <div class="isometric-charts" data-test-key={key}><For each={["extension", "flexion"]}>{direction => {
           const items = createMemo(() => series().filter(s => s.result.protocol.direction === direction));
-          return <IsometricChart series={items()} title={t(direction === "extension" ? "Etureisi – isometrinen vääntö" : "Takareisi – isometrinen vääntö")} clusters={isometricLsi(items(), resolveComparisonSides(patientProfile().involvedSide, parsedFileData()).involvedSide)} />;
+          return <IsometricChart scaleSeries={series()} series={items()} title={t(direction === "extension" ? "Etureisi – isometrinen vääntö" : "Takareisi – isometrinen vääntö")} clusters={isometricLsi(items(), resolveComparisonSides(patientProfile().involvedSide, parsedFileData()).involvedSide)} />;
         }}</For></div>;
       }}</For>
       <For each={filteredGroups()}>

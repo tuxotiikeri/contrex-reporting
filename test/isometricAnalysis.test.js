@@ -1,3 +1,5 @@
+import {isometricReferences, isometricReportMetrics} from "../src/utils/isometricReferences.js";
+import {isometricTrials} from "../src/data/seriesColors.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {analyzeIsometric, isometricSeries, isometricLsi} from "../src/utils/isometricAnalysis.js";
@@ -85,4 +87,26 @@ test("individual files remain separate; LSI refuses arbitrary pairing of repeate
   assert.deepEqual(isometricLsi([...series, series[0]], "right"), []);
   assert.deepEqual(isometricLsi([...series, {...series[0], result: {...series[0].result, issues: ["invalid"]}}], "right"), []);
   assert.deepEqual(isometricLsi(series, null), []);
+});
+
+test("isometric colours and attempt numbers restart for each measured muscle and side", () => {
+  const files = ["left", "left", "right", "right", "left"].map((legSide, i) => ({
+    legSide, rawObject: {isometric: analyzeIsometric(trial({sign: i % 2 ? -1 : 1}))},
+  }));
+  const trials = isometricTrials(files);
+  assert.deepEqual(trials.map(t => t.attempt), [1, null, null, null, 2]);
+  assert.deepEqual(trials.slice(0, 4).map(t => t.colour), ["#ff5964", "#ff5964", "#00ce73", "#00ce73"]);
+  assert.notEqual(trials[4].colour, trials[0].colour);
+});
+
+test("isometric report pairs normalized RTD with matching 60-degree study references", () => {
+  const raw = trial();
+  const result = analyzeIsometric(raw);
+  assert.deepEqual(isometricReportMetrics.map(metric => metric.key), ["peak", "rtd100", "rtd200"]);
+  assert.ok(Math.abs(result.rtdPerKg[100] - 6.25) < 1e-8);
+  assert.ok(isometricReferences(result.protocol, "female").rtd100.startsWith("13.8"));
+  assert.deepEqual(Object.keys(isometricReferences(result.protocol, "male")), ["peak"]);
+  assert.deepEqual(isometricReferences({...result.protocol, angle: 90}, "female"), {});
+  raw.session.subjectWeight = 0;
+  assert.equal(analyzeIsometric(raw).rtdPerKg[100], null);
 });

@@ -21,7 +21,7 @@ export function analyzeIsometric(raw, manualOnsetIndex = null) {
   const fs = Number(Array.isArray(raw.measurement?.samplingrate) ? raw.measurement.samplingrate[0] : raw.measurement?.samplingrate);
   const markers = raw.markersByIndex?.move1;
   const issues = [];
-  const result = {protocol, sampleRate: fs, issues, onsetIndex: null, onsetSource: "auto", peak: null, peakPerKg: null, torqueAt: {}, rtd: {}, points: []};
+  const result = {protocol, sampleRate: fs, issues, onsetIndex: null, onsetSource: "auto", peak: null, peakPerKg: null, torqueAt: {}, rtd: {}, rtdPerKg: {}, points: []};
   if (!protocol || !(fs > 0) || !Array.isArray(markers) || markers.length !== 2 || !(markers[1] > markers[0])) {
     issues.push("Isometrisen mittauksen jaksoa ei voitu tunnistaa.");
     return result;
@@ -55,11 +55,10 @@ export function analyzeIsometric(raw, manualOnsetIndex = null) {
   const reverse = baseline - Math.min(...segment);
   const mixedDirections = reverse > 10 && reverse > rise * 0.5;
   if (mixedDirections) issues.push("Mittauksessa on merkittävä vääntö molempiin suuntiin; tarkista yritys.");
-  {
-    result.peak = peak;
-    const weight = Number(raw.session?.subjectWeight);
-    result.peakPerKg = weight > 0 ? peak / weight : null;
-  }
+  const weight = Number(raw.session?.subjectWeight);
+  const validWeight = Number.isFinite(weight) && weight > 0;
+  result.peak = peak;
+  result.peakPerKg = validWeight ? peak / weight : null;
   const half = Math.floor(baselineValues.length / 2);
   const early = baselineValues.slice(0, half), late = baselineValues.slice(half);
   // Estimate within-half noise: including a baseline shift in its own noise
@@ -101,6 +100,7 @@ export function analyzeIsometric(raw, manualOnsetIndex = null) {
     const torque = target <= end - 1 ? interpolateSample(signed, target) : null;
     result.torqueAt[ms] = torque;
     result.rtd[ms] = eligible && torque != null ? (torque - signed[onset]) / (ms / 1000) : null;
+    result.rtdPerKg[ms] = validWeight && result.rtd[ms] != null ? result.rtd[ms] / weight : null;
   }
   return result;
 }

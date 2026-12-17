@@ -1,17 +1,17 @@
+import {formatIsometricMetric, isometricReferences, isometricReferenceSources, isometricReportMetrics} from "../utils/isometricReferences.js";
 import {For, Index, Show, createMemo, createSignal} from "solid-js";
 import {t, sideLabel} from "../i18n/index.js";
 import {isometricOnsets, setIsometricOnsets, patientProfile, parsedFileData} from "../signals.js";
 import {isometricSeries, isometricLsi} from "../utils/isometricAnalysis.js";
 import {resolveComparisonSides} from "../utils/comparisonSides.js";
-import {isometricTrialColours} from "../data/seriesColors.js";
+import {isometricTrials} from "../data/seriesColors.js";
 
 export const isoNumber = value => Number.isFinite(value) ? value.toLocaleString(undefined, {maximumFractionDigits: 1}) : "–";
-export const isoTrialLabel = item => `${sideLabel(item.file.legSide)} · ${item.file.name}`;
-// The first trial retains the familiar leg colour; subsequent files are
-// independent series with distinct colours, rather than an average/SD.
+export const isoTrialLabel = item => sideLabel(item.file.legSide) + (item.attempt ? ` ${item.attempt}` : "");
 export function colouredIsometricSeries(files, onsets) {
-  const colours = isometricTrialColours(files);
-  return isometricSeries(files, onsets).map((item, index) => ({...item, colour: colours[index]}));
+  const series = isometricSeries(files, onsets);
+  const trials = isometricTrials(files, series.map(item => item.result.protocol.direction));
+  return series.map((item, index) => ({...item, ...trials[index]}));
 }
 
 export function IsometricChart(props) {
@@ -19,8 +19,8 @@ export function IsometricChart(props) {
   const width = 600, height = 330, left = 64, right = 580, bottom = 276;
   const top = () => Math.max(72, 52 + Math.ceil(props.series.length / 3) * 15);
   const xmax = () => props.zoom ? 0.3 : 5;
-  const low = createMemo(() => Math.floor(Math.min(0, ...props.series.flatMap(s => s.result.points.map(p => p.torque))) / 10) * 10);
-  const high = createMemo(() => Math.max(50, Math.ceil(Math.max(0, ...props.series.map(s => s.result.peak ?? 0)) * 1.15 / 50) * 50));
+  const low = createMemo(() => Math.floor(Math.min(0, ...props.scaleSeries.flatMap(s => s.result.points.map(p => p.torque))) / 10) * 10);
+  const high = createMemo(() => Math.max(50, Math.ceil(Math.max(0, ...props.scaleSeries.map(s => s.result.peak ?? 0)) * 1.15 / 50) * 50));
   const x = value => left + value / xmax() * (right - left);
   const y = value => bottom - (value - low()) / (high() - low()) * (bottom - top());
   const path = item => item.result.points.filter(p => p.time <= xmax()).map((p, i) => `${i ? "L" : "M"}${x(p.time).toFixed(2)},${y(p.torque).toFixed(2)}`).join(" ");
@@ -33,9 +33,9 @@ export function IsometricChart(props) {
       setHover(Math.max(0, Math.min(xmax(), ((event.clientX - bounds.left) * width / bounds.width - left) / (right - left) * xmax())));
     }}>
     <text x="300" y="21" text-anchor="middle" font-size="17" font-weight="600" fill="#2a3940">{props.title}</text>
-    <For each={props.series}>{(item, i) => <g transform={`translate(${left + (i() % 3) * 174},${39 + Math.floor(i() / 3) * 15})`}>
+    <For each={props.series}>{(item, i) => <g transform={`translate(${width / 2 - Math.min(3, props.series.length - Math.floor(i() / 3) * 3) * 50 + (i() % 3) * 100 + 12},${39 + Math.floor(i() / 3) * 15})`}>
       <line x1="0" x2="16" y1="0" y2="0" stroke={item.colour} stroke-width="2" />
-      <text x="21" y="4" fill="#2a3940" font-size="10">{isoTrialLabel(item)}</text>
+      <text x="21" y="4" fill="#2a3940" font-size="14">{isoTrialLabel(item)}</text>
     </g>}</For>
     <line x1={left} x2={left} y1={top()} y2={bottom} stroke="#2a3940" />
     <line x1={left} x2={right} y1={y(0)} y2={y(0)} stroke="#2a3940" />
@@ -93,6 +93,13 @@ function OnsetReview(props) {
 export function IsometricView(props) {
   const [zoom, setZoom] = createSignal(false);
   const series = createMemo(() => colouredIsometricSeries(props.listOfParsedCTM(), isometricOnsets()));
+  const referenceRows = createMemo(() => ["extension", "flexion"].flatMap(direction => {
+    const item = series().find(item => item.result.protocol.direction === direction);
+    if (!item) return [];
+    const reference = isometricReferences(item.result.protocol, patientProfile().sex || item.file.rawObject.session?.subjectSex);
+    return reference.peak ? [{direction, reference}] : [];
+  }));
+  const muscleLabel = direction => t(direction === "extension" ? "Etureisi" : "Takareisi");
   const involved = () => resolveComparisonSides(patientProfile().involvedSide, parsedFileData()).involvedSide;
   return <div class="w-full min-w-0 text-slate-700">
     <h2 class="text-2xl font-bold mb-3">{t("Isometrinen voima")} · {series()[0]?.result.protocol.angle}°</h2>
@@ -100,20 +107,31 @@ export function IsometricView(props) {
     <label class="text-sm"><input type="checkbox" checked={zoom()} onChange={e => setZoom(e.target.checked)} /> {t("Tarkastele ensimmäisiä 300 ms")}</label>
     <For each={["extension", "flexion"]}>{direction => {
       const items = () => series().filter(s => s.result.protocol.direction === direction);
-      return <section class="mt-6"><IsometricChart series={items()} title={t(direction === "extension" ? "Etureisi – isometrinen vääntö" : "Takareisi – isometrinen vääntö")} zoom={zoom()} clusters={isometricLsi(items(), involved())} />
+      return <section class="mt-6"><IsometricChart scaleSeries={series()} series={items()} title={t(direction === "extension" ? "Etureisi – isometrinen vääntö" : "Takareisi – isometrinen vääntö")} zoom={zoom()} clusters={isometricLsi(items(), involved())} />
         <Show when={items().length === 0}><p>{t("Ei valittuja mittauksia.")}</p></Show>
       </section>;
     }}</For>
     <p class="text-sm my-3">{t("Musta palkki: LSI poikkeaa yli 10 %. Vertailu tehdään, kun kummastakin jalasta on valittu yksi kelvollinen yritys ja vertailujalka on määritettävissä.")}</p>
     <div class="overflow-x-auto"><table class="w-full text-sm text-right border-collapse"><thead class="bg-slate-100"><tr>
-      <th class="p-2 text-left">{t("Yritys")}</th><th>{t("Lihas")}</th><th>{t("Huippuvääntö (Nm)")}</th><th>Nm / kg</th>
-      <For each={[50, 100, 200]}>{ms => <th>T{ms} (Nm)</th>}</For><For each={[50, 100, 200]}>{ms => <th>RTD 0–{ms} ms (Nm/s)</th>}</For>
+      <th class="p-2 text-left">{t("Yritys")}</th><th>{t("Lihas")}</th>
+      <For each={isometricReportMetrics}>{metric => <th>{t(metric.label)}</th>}</For>
     </tr></thead><tbody><For each={series()}>{item => <tr class="border-b border-slate-100">
-      <td class="p-2 text-left"><span style={{color: item.colour}}>━ </span>{isoTrialLabel(item)}</td><td>{t(item.result.protocol.direction === "extension" ? "Etureisi" : "Takareisi")}</td><td>{isoNumber(item.result.peak)}</td><td>{item.result.peakPerKg?.toFixed(2) ?? "–"}</td>
-      <For each={[50, 100, 200]}>{ms => <td>{isoNumber(item.result.torqueAt[ms])}</td>}</For><For each={[50, 100, 200]}>{ms => <td>{isoNumber(item.result.rtd[ms])}</td>}</For>
+      <td class="p-2 text-left"><span style={{color: item.colour}}>━ </span>{isoTrialLabel(item)}</td>
+      <td>{muscleLabel(item.result.protocol.direction)}</td>
+      <For each={isometricReportMetrics}>{metric => <td>{formatIsometricMetric(metric.value(item.result))}</td>}</For>
+    </tr>}</For>
+    <For each={referenceRows()}>{({direction, reference}) => <tr class="bg-slate-50 border-t border-slate-200">
+      <td class="p-2 text-left">{t("Viitearvo")}</td><td>{muscleLabel(direction)}</td>
+      <For each={isometricReportMetrics}>{metric => <td>{reference[metric.key] ?? "–"}</td>}</For>
     </tr>}</For></tbody></table></div>
+    <Show when={referenceRows().length}>
+      <p class="text-sm mt-2">¹ <a class="underline" href={isometricReferenceSources.peak.url}>{isometricReferenceSources.peak.label}</a> · {t("Urheilijat, keskiarvo [95 % LV]")}</p>
+    </Show>
+    <Show when={referenceRows().some(row => row.reference.rtd100)}>
+      <p class="text-sm mt-2">² <a class="underline" href={isometricReferenceSources.rtd.url}>{isometricReferenceSources.rtd.label}</a> · {t("Naisjalkapalloilijat, avauskokoonpano, n = 11, keskiarvo ± SD")}</p>
+    </Show>
     <p class="text-sm mt-4">{t("RTD = väännön muutos alkukohdasta / aika (Nm/s). Isometrinen analyysi käyttää alipäästösuodattamatonta dataa ja valittua painovoimakorjausta. Suodatus-valinta ei vaikuta isometrisiin tuloksiin.")}</p>
-    <p class="text-sm mt-2">{t("256 Hz:n aineistossa näyteväli on noin 3,9 ms. Etenkin 50 ms:n RTD on herkkä alkukohdalle; tarkista nousu ennen tulkintaa. Epävakaa lepotaso tai vastaliike jättää RTD:n tyhjäksi.")}</p>
+    <p class="text-sm mt-2">{t("RTD suhteutetaan kehonpainoon (Nm/s/kg). Epävakaa lepotaso tai vastaliike jättää RTD:n tyhjäksi.")}</p>
     <p class="text-sm mt-2">{t("Akseli on 0–5 s. Käyrä päättyy tallennetun mittausjakson loppuun; puuttuvaa loppuosaa ei täydennetä.")}</p>
     <Index each={series()}>{item => <OnsetReview item={item()} />}</Index>
     <p class="text-sm mt-3">{t("Menetelmä")}: <a class="underline" href="https://doi.org/10.1007/s00421-016-3346-6" target="_blank" rel="noreferrer">Maffiuletti et al. (2016)</a>. {t("Alkukohdan kynnys: lepotaso + max(0,5 Nm, 3 × SD), ylitys vähintään 20 ms.")}</p>

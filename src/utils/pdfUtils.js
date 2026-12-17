@@ -561,6 +561,7 @@ export async function generatePDF() {
   const dynamicPageCount = reportTests.length ? pdf.getNumberOfPages() : 0;
   await appendIsometricPages(pdf, staticGroups, {
     firstPageAvailable: !reportTests.length,
+    sex: profile.sex || sourcePatientInfo.subjectSex,
     addHeader: group => addPatientInfo(pdf, patientInfo, group.series.map(item => item.file), {
       title: "Isometrinen voima", key: group.key,
       lines: [`${reportText(pdf, "Mittaus")}: ${group.series[0].result.protocol.angle}°, ${reportText(pdf, "isometrinen")}, 5 s.`, `${reportText(pdf, "Suodatus")}: ${reportText(pdf, "Alipäästösuodattamaton isometrinen data")}`],

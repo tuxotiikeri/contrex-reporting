@@ -6,7 +6,7 @@ import { createMemo } from "solid-js";
 import { GlobalContext } from "./providers.js";
 import { HiddenCharts } from "./components/HiddenCharts.jsx";
 
-import {colors, isometricTrialColours} from "./data/seriesColors.js";
+import {colors, isometricTrials} from "./data/seriesColors.js";
 import {isometricProtocol} from "./utils/measurementMetadata.js";
 export {colors} from "./data/seriesColors.js";
 
@@ -24,8 +24,8 @@ function App() {
 
     const matching = parsedFileData().filter(({rawObject}) => rawObject.programType === program);
     if (isometricProtocol(matching[0])) {
-      const palette = isometricTrialColours(matching);
-      return matching.map((file, index) => ({...file, baseColor: palette[index]}));
+      const palette = isometricTrials(matching);
+      return matching.map((file, index) => ({...file, baseColor: palette[index].colour}));
     }
     return matching
       .map((row) => {
